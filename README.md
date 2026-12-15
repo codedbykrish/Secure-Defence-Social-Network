@@ -4,8 +4,6 @@ A small Twitter-style social network **only for people who work in the defence i
 Its main focus is **access control**: making sure only the right people can get in, and
 keeping a record of what they do once they are in.
 
-> **Status:** in active development. See the build order below for progress.
-
 ## Features
 
 **Access control (the core of the project)**
@@ -51,27 +49,34 @@ web: gunicorn + Django ──► db: PostgreSQL   (users, posts, audit log)
    └─ sends email ──────► mailpit           (catches emails in development)
 ```
 
-## Build order
+## Project structure
 
-Each step is finished with automated tests before the next one starts.
+| App | Responsibility |
+|---|---|
+| `accounts` | Custom user model, approved domains, sign-up, email verification, login, 2FA, access gate middleware |
+| `posts` | Posts, follows, likes, feed and profile pages |
+| `audit` | Append-only audit log and the `log_event()` helper |
 
-- [ ] 0. Docker Compose skeleton, Django project, Postgres
-- [ ] 1. Custom user model with roles and approval status
-- [ ] 2. Approved email domains, editable by admins
-- [ ] 3. Sign-up with domain check
-- [ ] 4. Email verification
-- [ ] 5. Admin approval, login and the access gate middleware
-- [ ] 6. Two-factor login
-- [ ] 7. Audit log
-- [ ] 8. Posts and the sensitive-information banner
-- [ ] 9. Follows and profile pages
-- [ ] 10. Feed
-- [ ] 11. Likes
-- [ ] 12. Moderator post removal and role checks
-- [ ] 13. Rate limiting
-- [ ] 14. Security hardening
-- [ ] 15. Demo data
+## Testing
+
+Every feature is covered by automated tests for both normal use and misuse, for example:
+signing up with an unapproved or look-alike domain, reusing or tampering with a verification
+link, logging in before approval, skipping the 2FA step, and deleting another user's post.
 
 ## Running it
 
-Instructions will be added once the Docker setup (step 0) is in place.
+Requires Docker.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- App: http://localhost:8000
+- Caught emails (Mailpit): http://localhost:8025
+
+Run the tests:
+
+```bash
+docker compose exec web python manage.py test
+```
